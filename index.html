@@ -155,7 +155,7 @@ body {
 			<div id="status-notice"></div>
 		</div>
 
-		<div id="start-overlay" style="display:none;">
+		<div id="start-overlay">
 			<h1>LUM&Aacute;RIA &mdash; DEMO</h1>
 			<button id="start-btn">Clique para jogar (com som)</button>
 			<p id="start-note">Aten&ccedil;&atilde;o: uma vida s&oacute;. Se morrer, a demo acaba.</p>
@@ -266,29 +266,8 @@ const engine = new Engine(GODOT_CONFIG);
 		setStatusMode('progress');
 		const startOverlay = document.getElementById('start-overlay');
 		const startBtn = document.getElementById('start-btn');
-		let canStart = false;
-		// Pré-carrega os arquivos grandes antes do clique (o clique libera o som).
-		(async () => {
-			try {
-				await Promise.all([
-					fetch('index.wasm', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }),
-					fetch('index.pck', { credentials: 'same-origin' }).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }),
-				]);
-			} catch (e) { /* segue mesmo assim; startGame baixa sozinho */ }
-			canStart = true;
-			startOverlay.style.display = 'flex';
-			startBtn.disabled = false;
-		})();
-		startBtn.disabled = true;
-		startBtn.textContent = 'Preparando...';
 		startBtn.addEventListener('click', () => {
-			if (!canStart) return;
 			startOverlay.style.display = 'none';
-			setInterval(() => {
-				const d = window.__diag || {};
-				const errs = (d.errors || []).slice(-2).join(' | ');
-				document.title = 'AUDIO:' + d.audio + (errs ? ' ERR:' + errs.slice(0, 60) : '');
-			}, 1000);
 			engine.startGame({
 				'onProgress': function (current, total) {
 					if (current > 0 && total > 0) {
